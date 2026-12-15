@@ -68,3 +68,37 @@ def get_resources(
         rows = db.execute(sql, params).fetchall()
 
     return [dict(row) for row in rows]
+
+
+
+@app.get("/api/jurisdictions/states")
+def get_states() -> list[str]:
+    with get_db() as db:
+        rows = db.execute(
+            """
+            SELECT DISTINCT state
+            FROM resources
+            WHERE TRIM(state) <> ''
+            ORDER BY state
+            """
+        ).fetchall()
+
+    return [row["state"] for row in rows]
+
+@app.get("/api/jurisdictions/counties")
+def get_counties(
+    state: str = Query(min_length=2, max_length=2),
+) -> list[str]:
+    with get_db() as db:
+        rows = db.execute(
+            """
+            SELECT DISTINCT county
+            FROM resources
+            WHERE state = ? COLLATE NOCASE
+              AND TRIM(county) <> ''
+            ORDER BY county
+            """,
+            (state,),
+        ).fetchall()
+
+    return [row["county"] for row in rows]
